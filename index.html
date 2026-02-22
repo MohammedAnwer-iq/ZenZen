@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Zen Puzzle - Mohammed Anwer</title>
+    <style>
+        :root {
+            --sakura: #ffb7c5;
+            --tomato: #ff4747;
+            --empty-grey: #e8e8e8;
+            --theme: var(--sakura);
+        }
+
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            background: #ffffff; color: #333;
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden; touch-action: none;
+        }
+
+        /* Faster Intro (Approx 2-3s total) */
+        #intro-screen {
+            position: fixed; inset: 0; background: #fff; z-index: 500;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.6s ease;
+        }
+
+        .spinning-sakura {
+            width: 60px; height: 60px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g transform="translate(50,50)"><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(0)"/><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(72)"/><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(144)"/><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(216)"/><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(288)"/></g></svg>');
+            background-size: contain;
+            animation: spin 1.5s ease-in-out infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg) scale(0.8); } 50% { transform: rotate(180deg) scale(1.1); } 100% { transform: rotate(360deg) scale(0.8); } }
+
+        .intro-text {
+            margin-top: 25px; font-weight: 200; letter-spacing: 5px;
+            opacity: 0; animation: fadeIn 1s ease 0.5s forwards;
+            text-transform: uppercase; font-size: 0.8rem;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Branding */
+        #branding {
+            position: absolute; top: 15px; right: 15px; z-index: 100; opacity: 0; transition: 1s;
+        }
+        #branding a { text-decoration: none; color: #888; font-size: 10px; display: flex; align-items: center; gap: 6px; }
+        .insta-icon { width: 16px; height: 16px; background: linear-gradient(45deg, #f09433, #bc1888); border-radius: 4px; }
+
+        /* Game UI */
+        #game-content {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100%; opacity: 0; transition: 1s;
+        }
+
+        .stats { display: flex; gap: 30px; margin-bottom: 20px; font-weight: bold; }
+
+        #game-board {
+            width: 85vw; height: 85vw; max-width: 350px; max-height: 350px;
+            position: relative; background: var(--empty-grey); border-radius: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05); border: 2px solid #f0f0f0;
+        }
+
+        .tile {
+            position: absolute; width: 31%; height: 31%; border-radius: 12px;
+            background-size: 300% 300%; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1); cursor: pointer;
+            z-index: 10;
+        }
+
+        .sakura-tile { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g"><stop offset="20%" stop-color="white"/><stop offset="100%" stop-color="%23ffb7c5"/></radialGradient></defs><circle cx="50" cy="50" r="30" fill="url(%23g)"/></svg>'); }
+        .tomato-tile { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="55" r="35" fill="%23ff6347"/><path d="M50 25 L55 10 L45 10 Z" fill="%232d5a27"/></svg>'); }
+
+        canvas#particle-layer { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+
+        .controls { margin-top: 30px; display: flex; flex-direction: column; gap: 10px; }
+        button {
+            padding: 12px 30px; border-radius: 50px; border: 1px solid #eee;
+            background: #fff; color: #555; font-size: 0.7rem; font-weight: bold; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen" onclick="startApp()">
+        <div class="spinning-sakura"></div>
+        <div class="intro-text">Mohammed Anwer</div>
+        <div id="tap-hint" style="font-size: 0.5rem; margin-top: 20px; opacity: 0.4;">TAP TO PLAY</div>
+    </div>
+
+    <div id="branding">
+        <a href="https://instagram.com/p_7hk" target="_blank">Developed By Mohammed Anwer <div class="insta-icon"></div></a>
+    </div>
+
+    <div id="game-content">
+        <div class="stats">
+            <div style="text-align:center"><small>MOVES</small><div id="move-count">0</div></div>
+            <div style="text-align:center"><small>ZEN</small><div id="score-count">5000</div></div>
+        </div>
+        <div id="game-board"><canvas id="particle-layer"></canvas></div>
+        <div class="controls">
+            <button onclick="shuffle()">SHUFFLE</button>
+            <button id="level-btn" onclick="toggleMode()">TOMATO MODE</button>
+        </div>
+    </div>
+
+    <script>
+        let tiles = [0, 1, 2, 3, 4, 5, 6, 7, null];
+        let moves = 0, score = 5000, gameActive = false, mode = 'sakura';
+        let audioCtx, particles = [];
+        const board = document.getElementById('game-board');
+        const canvas = document.getElementById('particle-layer');
+        const ctx = canvas.getContext('2d');
+
+        function startApp() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            document.getElementById('tap-hint').style.display = 'none';
+            
+            // Reduced time: 1.5s total before fade
+            setTimeout(() => {
+                document.getElementById('intro-screen').style.opacity = '0';
+                document.getElementById('branding').style.opacity = '1';
+                setTimeout(() => {
+                    document.getElementById('intro-screen').style.display = 'none';
+                    document.getElementById('game-content').style.opacity = '1';
+                    gameActive = true;
+                    shuffle();
+                    loopMusic();
+                    updateParticles();
+                }, 600);
+            }, 1200);
+            canvas.width = 350; canvas.height = 350;
+        }
+
+        function toggleMode() {
+            mode = (mode === 'sakura') ? 'tomato' : 'sakura';
+            document.getElementById('level-btn').innerText = (mode === 'sakura') ? "TOMATO MODE" : "SAKURA MODE";
+            shuffle();
+        }
+
+        function render() {
+            tiles.forEach((tIdx, i) => {
+                if (tIdx === null) return;
+                let div = document.getElementById(`t-${tIdx}`);
+                if (!div) {
+                    div = document.createElement('div');
+                    div.id = `t-${tIdx}`;
+                    board.appendChild(div);
+                }
+                div.className = `tile ${mode}-tile`;
+                div.style.backgroundPosition = `${(tIdx % 3) * 50}% ${Math.floor(tIdx / 3) * 50}%`;
+                div.style.top = `${Math.floor(i / 3) * 33 + 1}%`;
+                div.style.left = `${(i % 3) * 33 + 1}%`;
+                div.onclick = () => tryMove(i);
+            });
+        }
+
+        function tryMove(i) {
+            const empty = tiles.indexOf(null);
+            const row = Math.floor(i / 3), col = i % 3;
+            const er = Math.floor(empty / 3), ec = empty % 3;
+
+            if (Math.abs(row - er) + Math.abs(col - ec) === 1) {
+                spawnParticles(ec * 110 + 55, er * 110 + 55);
+                [tiles[i], tiles[empty]] = [tiles[empty], tiles[i]];
+                if (gameActive) {
+                    moves++; score = Math.max(0, score - 10);
+                    document.getElementById('move-count').innerText = moves;
+                    document.getElementById('score-count').innerText = score;
+                }
+                playTone(mode === 'sakura' ? 440 : 220, 0.15);
+                render();
+            }
+        }
+
+        function shuffle() {
+            for (let i = 0; i < 100; i++) {
+                const empty = tiles.indexOf(null);
+                const adj = [empty - 1, empty + 1, empty - 3, empty + 3].filter(x => 
+                    x >= 0 && x < 9 && (Math.abs(Math.floor(x / 3) - Math.floor(empty / 3)) + Math.abs((x % 3) - (empty % 3)) === 1)
+                );
+                const rand = adj[Math.floor(Math.random() * adj.length)];
+                [tiles[empty], tiles[rand]] = [tiles[rand], tiles[empty]];
+            }
+            moves = 0; score = 5000;
+            document.getElementById('move-count').innerText = "0";
+            document.getElementById('score-count').innerText = "5000";
+            render();
+        }
+
+        function playTone(freq, d) {
+            if (!audioCtx) return;
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = mode === 'sakura' ? 'sine' : 'triangle';
+            o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            g.gain.setValueAtTime(0.04, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + d);
+        }
+
+        function loopMusic() {
+            if(!gameActive) return;
+            const scale = mode === 'sakura' ? [329, 392, 440, 523] : [164, 196, 220, 261];
+            playTone(scale[Math.floor(Math.random() * scale.length)], 0.3);
+            setTimeout(loopMusic, 250); // Active BPM
+        }
+
+        function spawnParticles(x, y) {
+            for (let i = 0; i < 12; i++) {
+                particles.push({ x, y, vx: (Math.random() - 0.5) * 8, vy: (Math.random() - 0.5) * 8, l: 1 });
+            }
+        }
+
+        function updateParticles() {
+            ctx.clearRect(0, 0, 350, 350);
+            particles.forEach((p, i) => {
+                p.x += p.vx; p.y += p.vy; p.l -= 0.04;
+                ctx.fillStyle = mode === 'sakura' ? `rgba(255,183,197,${p.l})` : `rgba(255,71,71,${p.l})`;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill();
+                if (p.l <= 0) particles.splice(i, 1);
+            });
+            requestAnimationFrame(updateParticles);
+        }
+        render();
+    </script>
+</body>
+</html>
