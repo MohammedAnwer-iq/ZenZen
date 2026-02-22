@@ -8,8 +8,8 @@
         :root {
             --sakura: #ffb7c5;
             --tomato: #ff4747;
-            --empty-grey: #e8e8e8;
-            --theme: var(--sakura);
+            --pineapple: #ffd700;
+            --empty-grey: #f2f2f2;
         }
 
         body, html { 
@@ -19,7 +19,6 @@
             overflow: hidden; touch-action: none;
         }
 
-        /* Faster Intro (Approx 2-3s total) */
         #intro-screen {
             position: fixed; inset: 0; background: #fff; z-index: 500;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -27,13 +26,13 @@
         }
 
         .spinning-sakura {
-            width: 60px; height: 60px;
+            width: 70px; height: 70px;
             background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g transform="translate(50,50)"><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(0)"/><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(72)"/><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(144)"/><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(216)"/><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(288)"/></g></svg>');
             background-size: contain;
-            animation: spin 1.5s ease-in-out infinite;
+            animation: spin 2s ease-in-out infinite;
         }
 
-        @keyframes spin { 0% { transform: rotate(0deg) scale(0.8); } 50% { transform: rotate(180deg) scale(1.1); } 100% { transform: rotate(360deg) scale(0.8); } }
+        @keyframes spin { 0% { transform: rotate(0deg) scale(0.9); } 50% { transform: rotate(180deg) scale(1.1); } 100% { transform: rotate(360deg) scale(0.9); } }
 
         .intro-text {
             margin-top: 25px; font-weight: 200; letter-spacing: 5px;
@@ -43,44 +42,47 @@
 
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Branding */
         #branding {
             position: absolute; top: 15px; right: 15px; z-index: 100; opacity: 0; transition: 1s;
         }
-        #branding a { text-decoration: none; color: #888; font-size: 10px; display: flex; align-items: center; gap: 6px; }
+        #branding a { text-decoration: none; color: #999; font-size: 11px; display: flex; align-items: center; gap: 6px; }
         .insta-icon { width: 16px; height: 16px; background: linear-gradient(45deg, #f09433, #bc1888); border-radius: 4px; }
 
-        /* Game UI */
         #game-content {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             height: 100%; opacity: 0; transition: 1s;
         }
 
-        .stats { display: flex; gap: 30px; margin-bottom: 20px; font-weight: bold; }
+        .stats { display: flex; gap: 40px; margin-bottom: 25px; font-weight: bold; }
 
         #game-board {
-            width: 85vw; height: 85vw; max-width: 350px; max-height: 350px;
-            position: relative; background: var(--empty-grey); border-radius: 25px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.05); border: 2px solid #f0f0f0;
+            width: 88vw; height: 88vw; max-width: 360px; max-height: 360px;
+            position: relative; background: var(--empty-grey); border-radius: 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.04); border: 2px solid #f9f9f9;
         }
 
         .tile {
-            position: absolute; width: 31%; height: 31%; border-radius: 12px;
-            background-size: 300% 300%; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1); cursor: pointer;
+            position: absolute; width: 31%; height: 31%; border-radius: 15px;
+            background-size: 300% 300%; box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+            transition: all 0.35s cubic-bezier(0.19, 1, 0.22, 1); cursor: pointer;
             z-index: 10;
         }
 
-        .sakura-tile { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g"><stop offset="20%" stop-color="white"/><stop offset="100%" stop-color="%23ffb7c5"/></radialGradient></defs><circle cx="50" cy="50" r="30" fill="url(%23g)"/></svg>'); }
-        .tomato-tile { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="55" r="35" fill="%23ff6347"/><path d="M50 25 L55 10 L45 10 Z" fill="%232d5a27"/></svg>'); }
+        .sakura-tile { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g"><stop offset="20%" stop-color="white"/><stop offset="100%" stop-color="%23ffb7c5"/></radialGradient></defs><circle cx="50" cy="50" r="35" fill="url(%23g)"/></svg>'); }
+        .tomato-tile { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="55" r="40" fill="%23ff6347"/><path d="M50 20 L58 5 L42 5 Z" fill="%232d5a27"/></svg>'); }
+        /* BIGGER PINEAPPLE */
+        .pineapple-tile { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="30" y="30" width="40" height="55" rx="15" fill="%23ffcc33"/><path d="M50 30 L35 5 M50 30 L50 2 M50 30 L65 5" stroke="%23228b22" stroke-width="6" stroke-linecap="round"/><path d="M40 45 L60 45 M40 55 L60 55 M40 65 L60 65" stroke="rgba(0,0,0,0.1)" stroke-width="2"/></svg>'); }
 
         canvas#particle-layer { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
 
-        .controls { margin-top: 30px; display: flex; flex-direction: column; gap: 10px; }
+        .controls { margin-top: 35px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+        .mode-row { display: flex; gap: 8px; }
         button {
-            padding: 12px 30px; border-radius: 50px; border: 1px solid #eee;
-            background: #fff; color: #555; font-size: 0.7rem; font-weight: bold; cursor: pointer;
+            padding: 12px 24px; border-radius: 50px; border: 1px solid #eee;
+            background: #fff; color: #666; font-size: 0.7rem; font-weight: bold; cursor: pointer;
+            transition: 0.2s;
         }
+        button.active { border-color: #333; color: #000; background: #fafafa; }
     </style>
 </head>
 <body>
@@ -88,7 +90,7 @@
     <div id="intro-screen" onclick="startApp()">
         <div class="spinning-sakura"></div>
         <div class="intro-text">Mohammed Anwer</div>
-        <div id="tap-hint" style="font-size: 0.5rem; margin-top: 20px; opacity: 0.4;">TAP TO PLAY</div>
+        <div id="tap-hint" style="font-size: 0.5rem; margin-top: 20px; opacity: 0.4;">TAP TO START</div>
     </div>
 
     <div id="branding">
@@ -97,13 +99,17 @@
 
     <div id="game-content">
         <div class="stats">
-            <div style="text-align:center"><small>MOVES</small><div id="move-count">0</div></div>
-            <div style="text-align:center"><small>ZEN</small><div id="score-count">5000</div></div>
+            <div style="text-align:center"><small style="opacity:0.5">MOVES</small><div id="move-count">0</div></div>
+            <div style="text-align:center"><small style="opacity:0.5">ZEN</small><div id="score-count">5000</div></div>
         </div>
         <div id="game-board"><canvas id="particle-layer"></canvas></div>
         <div class="controls">
-            <button onclick="shuffle()">SHUFFLE</button>
-            <button id="level-btn" onclick="toggleMode()">TOMATO MODE</button>
+            <button onclick="shuffle()" style="width: 240px; border-color: #ddd;">SHUFFLE BOARD</button>
+            <div class="mode-row">
+                <button id="btn-sakura" onclick="setMode('sakura')" class="active">SAKURA</button>
+                <button id="btn-tomato" onclick="setMode('tomato')">TOMATO</button>
+                <button id="btn-pineapple" onclick="setMode('pineapple')">PINEAPPLE</button>
+            </div>
         </div>
     </div>
 
@@ -118,8 +124,6 @@
         function startApp() {
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             document.getElementById('tap-hint').style.display = 'none';
-            
-            // Reduced time: 1.5s total before fade
             setTimeout(() => {
                 document.getElementById('intro-screen').style.opacity = '0';
                 document.getElementById('branding').style.opacity = '1';
@@ -131,13 +135,15 @@
                     loopMusic();
                     updateParticles();
                 }, 600);
-            }, 1200);
-            canvas.width = 350; canvas.height = 350;
+            }, 1000);
+            canvas.width = 360; canvas.height = 360;
         }
 
-        function toggleMode() {
-            mode = (mode === 'sakura') ? 'tomato' : 'sakura';
-            document.getElementById('level-btn').innerText = (mode === 'sakura') ? "TOMATO MODE" : "SAKURA MODE";
+        function setMode(m) {
+            mode = m;
+            ['sakura', 'tomato', 'pineapple'].forEach(x => {
+                document.getElementById('btn-' + x).classList.toggle('active', x === m);
+            });
             shuffle();
         }
 
@@ -160,24 +166,24 @@
 
         function tryMove(i) {
             const empty = tiles.indexOf(null);
-            const row = Math.floor(i / 3), col = i % 3;
+            const r = Math.floor(i / 3), c = i % 3;
             const er = Math.floor(empty / 3), ec = empty % 3;
 
-            if (Math.abs(row - er) + Math.abs(col - ec) === 1) {
-                spawnParticles(ec * 110 + 55, er * 110 + 55);
+            if (Math.abs(r - er) + Math.abs(c - ec) === 1) {
+                spawnParticles(ec * 115 + 57, er * 115 + 57);
                 [tiles[i], tiles[empty]] = [tiles[empty], tiles[i]];
                 if (gameActive) {
                     moves++; score = Math.max(0, score - 10);
                     document.getElementById('move-count').innerText = moves;
                     document.getElementById('score-count').innerText = score;
                 }
-                playTone(mode === 'sakura' ? 440 : 220, 0.15);
+                playTone(mode === 'pineapple' ? 329 : 440, 0.4);
                 render();
             }
         }
 
         function shuffle() {
-            for (let i = 0; i < 100; i++) {
+            for (let i = 0; i < 80; i++) {
                 const empty = tiles.indexOf(null);
                 const adj = [empty - 1, empty + 1, empty - 3, empty + 3].filter(x => 
                     x >= 0 && x < 9 && (Math.abs(Math.floor(x / 3) - Math.floor(empty / 3)) + Math.abs((x % 3) - (empty % 3)) === 1)
@@ -194,9 +200,16 @@
         function playTone(freq, d) {
             if (!audioCtx) return;
             const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-            o.type = mode === 'sakura' ? 'sine' : 'triangle';
+            
+            if(mode === 'pineapple') {
+                o.type = 'triangle'; // Smoother, chiller sound
+                g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+            } else {
+                o.type = mode === 'sakura' ? 'sine' : 'triangle';
+                g.gain.setValueAtTime(0.04, audioCtx.currentTime);
+            }
+
             o.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            g.gain.setValueAtTime(0.04, audioCtx.currentTime);
             g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
             o.connect(g); g.connect(audioCtx.destination);
             o.start(); o.stop(audioCtx.currentTime + d);
@@ -204,22 +217,31 @@
 
         function loopMusic() {
             if(!gameActive) return;
-            const scale = mode === 'sakura' ? [329, 392, 440, 523] : [164, 196, 220, 261];
-            playTone(scale[Math.floor(Math.random() * scale.length)], 0.3);
-            setTimeout(loopMusic, 250); // Active BPM
+            let scale, speed;
+            if(mode === 'sakura') { scale = [329, 392, 440]; speed = 400; }
+            else if(mode === 'tomato') { scale = [164, 220, 261]; speed = 500; }
+            else { 
+                // CHILL PINEAPPLE: Lofi chords / slower tempo
+                scale = [261, 329, 392, 493]; // Major 7th feel
+                speed = 1200; // Much slower, relaxed pace
+            }
+
+            playTone(scale[Math.floor(Math.random() * scale.length)], 1.5);
+            setTimeout(loopMusic, speed);
         }
 
         function spawnParticles(x, y) {
+            let color = mode === 'sakura' ? '255,183,197' : (mode === 'tomato' ? '255,71,71' : '255,215,0');
             for (let i = 0; i < 12; i++) {
-                particles.push({ x, y, vx: (Math.random() - 0.5) * 8, vy: (Math.random() - 0.5) * 8, l: 1 });
+                particles.push({ x, y, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6, l: 1, c: color });
             }
         }
 
         function updateParticles() {
-            ctx.clearRect(0, 0, 350, 350);
+            ctx.clearRect(0, 0, 360, 360);
             particles.forEach((p, i) => {
                 p.x += p.vx; p.y += p.vy; p.l -= 0.04;
-                ctx.fillStyle = mode === 'sakura' ? `rgba(255,183,197,${p.l})` : `rgba(255,71,71,${p.l})`;
+                ctx.fillStyle = `rgba(${p.c},${p.l})`;
                 ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill();
                 if (p.l <= 0) particles.splice(i, 1);
             });
