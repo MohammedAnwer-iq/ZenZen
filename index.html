@@ -9,7 +9,8 @@
             --sakura: #ffb7c5;
             --tomato: #ff4747;
             --pineapple: #ffd700;
-            --empty-grey: #f2f2f2;
+            --dragon: #ff007f;
+            --empty: #f0f0f0;
         }
 
         body, html { 
@@ -28,13 +29,213 @@
         .spinning-sakura {
             width: 70px; height: 70px;
             background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g transform="translate(50,50)"><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(0)"/><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(72)"/><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(144)"/><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(216)"/><path d="M0 -10 C15 -40 35 -40 15 -10 L0 0 Z" fill="%23ffb7c5" transform="rotate(288)"/></g></svg>');
-            background-size: contain;
-            animation: spin 2s ease-in-out infinite;
+            background-size: contain; animation: spin 2s ease-in-out infinite;
         }
 
         @keyframes spin { 0% { transform: rotate(0deg) scale(0.9); } 50% { transform: rotate(180deg) scale(1.1); } 100% { transform: rotate(360deg) scale(0.9); } }
 
-        .intro-text {
+        #game-content {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100%; opacity: 0; transition: 1s;
+        }
+
+        #game-board {
+            width: 90vw; height: 90vw; max-width: 360px; max-height: 360px;
+            position: relative; background: var(--empty); border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 2px solid #fff;
+            overflow: hidden;
+        }
+
+        .tile {
+            position: absolute; border-radius: 4px;
+            background-repeat: no-repeat;
+            background-color: #fff;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+            transition: all 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+            cursor: pointer; z-index: 10;
+        }
+
+        /* The SVG Backgrounds are now set to be the size of the WHOLE board */
+        .sakura-bg { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23ffb7c5"/><circle cx="50" cy="50" r="10" fill="white" opacity="0.3"/></svg>'); }
+        .tomato-bg { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="%23ff4747"/><path d="M50 15 V5 M40 10 L60 10" stroke="%232d5a27" stroke-width="8" stroke-linecap="round"/></svg>'); }
+        .pineapple-bg { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="25" y="30" width="50" height="60" rx="10" fill="%23ffd700"/><path d="M50 30 V10 M35 25 L45 30 M65 25 L55 30" stroke="%23228b22" stroke-width="6" stroke-linecap="round"/></svg>'); }
+        .dragon-bg { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 10 Q90 10 90 55 Q90 90 50 90 Q10 90 10 55 Q10 10 50 10" fill="%23ff007f"/><circle cx="50" cy="50" r="30" fill="white"/><circle cx="45" cy="40" r="2"/><circle cx="55" cy="55" r="2"/><circle cx="40" cy="60" r="2"/><circle cx="60" cy="45" r="2"/></svg>'); }
+
+        canvas#particle-layer { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+
+        .controls { margin-top: 25px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+        .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        
+        button {
+            padding: 10px 15px; border-radius: 10px; border: 1px solid #ddd;
+            background: #fff; color: #444; font-size: 0.7rem; font-weight: bold; cursor: pointer;
+            min-width: 120px;
+        }
+        button.active { background: #333; color: #fff; }
+        #branding { position: absolute; top: 15px; right: 15px; opacity: 0; transition: 1s; }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen" onclick="startApp()">
+        <div class="spinning-sakura"></div>
+        <div style="margin-top:20px; font-weight:bold; letter-spacing:2px;">MOHAMMED ANWER</div>
+        <div style="font-size: 0.6rem; opacity: 0.5;">TAP TO START</div>
+    </div>
+
+    <div id="branding">
+        <a href="https://instagram.com/p_7hk" target="_blank" style="text-decoration:none; color:#999; font-size:11px;">@p_7hk</a>
+    </div>
+
+    <div id="game-content">
+        <div style="margin-bottom: 15px; font-weight: bold; display: flex; gap: 20px;">
+            <div>MOVES: <span id="move-count">0</span></div>
+        </div>
+        <div id="game-board"><canvas id="particle-layer"></canvas></div>
+        <div class="controls">
+            <button onclick="shuffle()" style="width: 248px;">SHUFFLE</button>
+            <div class="mode-row">
+                <button id="btn-sakura" onclick="setMode('sakura')" class="active">SAKURA</button>
+                <button id="btn-tomato" onclick="setMode('tomato')">TOMATO</button>
+                <button id="btn-pineapple" onclick="setMode('pineapple')">PINEAPPLE</button>
+                <button id="btn-dragon" onclick="setMode('dragon')">DRAGON FRUIT (4x4)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let size = 3;
+        let tiles = [];
+        let moves = 0, gameActive = false, mode = 'sakura';
+        let audioCtx, particles = [];
+        const board = document.getElementById('game-board');
+
+        function startApp() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            document.getElementById('intro-screen').style.opacity = '0';
+            document.getElementById('branding').style.opacity = '1';
+            setTimeout(() => {
+                document.getElementById('intro-screen').style.display = 'none';
+                document.getElementById('game-content').style.opacity = '1';
+                gameActive = true;
+                setMode('sakura');
+                updateParticles();
+            }, 600);
+        }
+
+        function setMode(m) {
+            mode = m;
+            size = (m === 'dragon') ? 4 : 3;
+            tiles = Array.from({length: size * size - 1}, (_, i) => i);
+            tiles.push(null);
+            
+            document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-' + m).classList.add('active');
+            
+            // Clean up existing tile divs
+            const existingTiles = board.querySelectorAll('.tile');
+            existingTiles.forEach(t => t.remove());
+            
+            shuffle();
+        }
+
+        function render() {
+            const tileSize = 100 / size;
+            const boardPx = board.clientWidth;
+
+            tiles.forEach((tIdx, i) => {
+                if (tIdx === null) return;
+                let div = document.getElementById(`t-${tIdx}`);
+                if (!div) {
+                    div = document.createElement('div');
+                    div.id = `t-${tIdx}`;
+                    board.appendChild(div);
+                }
+                
+                div.className = `tile ${mode}-bg`;
+                div.style.width = `${tileSize}%`;
+                div.style.height = `${tileSize}%`;
+                
+                // Position in the current grid
+                div.style.top = `${Math.floor(i / size) * tileSize}%`;
+                div.style.left = `${(i % size) * tileSize}%`;
+
+                // Background Offset logic: This is what "slices" the image
+                // We calculate where the tile SHOULD be in a solved state
+                const correctRow = Math.floor(tIdx / size);
+                const correctCol = tIdx % size;
+                
+                div.style.backgroundSize = `${size * 100}%`; 
+                div.style.backgroundPosition = `${correctCol * (100 / (size - 1))}% ${correctRow * (100 / (size - 1))}%`;
+
+                div.onclick = () => tryMove(i);
+            });
+        }
+
+        function tryMove(i) {
+            const empty = tiles.indexOf(null);
+            const r = Math.floor(i / size), c = i % size;
+            const er = Math.floor(empty / size), ec = empty % size;
+
+            if (Math.abs(r - er) + Math.abs(c - ec) === 1) {
+                spawnParticles(ec * (board.clientWidth/size) + (board.clientWidth/size/2), er * (board.clientWidth/size) + (board.clientWidth/size/2));
+                [tiles[i], tiles[empty]] = [tiles[empty], tiles[i]];
+                moves++;
+                document.getElementById('move-count').innerText = moves;
+                playTone(400 + (i * 20), 0.1);
+                render();
+            }
+        }
+
+        function shuffle() {
+            for (let i = 0; i < 150; i++) {
+                const empty = tiles.indexOf(null);
+                const r = Math.floor(empty / size), c = empty % size;
+                const adj = [];
+                if (r > 0) adj.push(empty - size);
+                if (r < size - 1) adj.push(empty + size);
+                if (c > 0) adj.push(empty - 1);
+                if (c < size - 1) adj.push(empty + 1);
+                const rand = adj[Math.floor(Math.random() * adj.length)];
+                [tiles[empty], tiles[rand]] = [tiles[rand], tiles[empty]];
+            }
+            moves = 0;
+            document.getElementById('move-count').innerText = "0";
+            render();
+        }
+
+        function playTone(freq, d) {
+            if (!audioCtx) return;
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + d);
+        }
+
+        function spawnParticles(x, y) {
+            let color = mode === 'sakura' ? '255,183,197' : (mode === 'dragon' ? '255,0,127' : '255,215,0');
+            for (let i = 0; i < 10; i++) {
+                particles.push({ x, y, vx: (Math.random()-0.5)*10, vy: (Math.random()-0.5)*10, l: 1, c: color });
+            }
+        }
+
+        function updateParticles() {
+            const canv = document.getElementById('particle-layer');
+            const ctx = canv.getContext('2d');
+            canv.width = board.clientWidth; canv.height = board.clientHeight;
+            ctx.clearRect(0, 0, canv.width, canv.height);
+            particles.forEach((p, i) => {
+                p.x += p.vx; p.y += p.vy; p.l -= 0.05;
+                ctx.fillStyle = `rgba(${p.c},${p.l})`;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill();
+                if (p.l <= 0) particles.splice(i, 1);
+            });
+            requestAnimationFrame(updateParticles);
+        }
+    </script>
+</body>
+</html>        .intro-text {
             margin-top: 25px; font-weight: 200; letter-spacing: 5px;
             opacity: 0; animation: fadeIn 1s ease 0.5s forwards;
             text-transform: uppercase; font-size: 0.8rem;
